@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Análisis de pruebas de bombeo: Theis, Cooper-Jacob, recuperación de Theis, Hantush-Jacob y Neuman, con ajuste por mínimos cuadrados, incertidumbre, gráfico de diagnóstico con la derivada de Bourdet e informe.">
+  <title>Análisis de pruebas de bombeo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%23c9a27e%27/%3E%3Cpath d=%27M0 22 C24 22 26 26 29 50 L35 50 C38 26 40 22 64 22 V64 H0Z%27 fill=%27%235b9bd5%27/%3E%3Crect x=%2729%27 y=%276%27 width=%276%27 height=%2752%27 fill=%27%23f4f2ed%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cab-fila">
+      <svg class="logo" viewBox="0 0 64 48" aria-hidden="true">
+        <rect class="l-suelo" x="0" y="10" width="64" height="38"/>
+        <path class="l-agua" d="M0 18 C 18 18, 24 21, 29 34 L35 34 C 40 21, 46 18, 64 18 V48 H0 Z"/>
+        <rect class="l-pozo" x="29.5" y="2" width="5" height="44" rx="1"/>
+        <path class="l-nivel" d="M0 18 H64" stroke-dasharray="3 3"/>
+      </svg>
+      <div class="cab-texto">
+        <h1>Análisis de pruebas de bombeo</h1>
+        <p class="sub">Cargas el tiempo y el descenso de uno o varios pozos y la página estima la transmisividad, el almacenamiento y, si los datos lo sostienen, la filtración (Hantush y Jacob, 1955) o el drenaje diferido del nivel freático (Neuman, 1974), con su incertidumbre.</p>
+      </div>
+      <details class="menu-informe">
+        <summary>Exportar</summary>
+        <div class="menu">
+          <button id="x-informe" type="button">Informe para imprimir o guardar en PDF</button>
+          <button id="x-png" type="button">Gráfico visible (PNG)</button>
+          <button id="x-svg" type="button">Gráfico visible (SVG)</button>
+          <button id="x-csv" type="button">Resultados (CSV)</button>
+          <button id="x-enlace" type="button">Copiar enlace con los datos</button>
+          <button id="x-borrar" type="button" class="peligro">Volver al ejemplo inicial</button>
+          <p class="menu-nota">Los datos se guardan en este navegador.</p>
+        </div>
+      </details>
+    </div>
+    <div class="contenedor"><p class="nota-estado oculta" id="nota-estado" aria-live="polite"></p></div>
+  </header>
+
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <div class="contenedor">
+      <button role="tab" data-panel="datos" class="activa" aria-selected="true">Datos y diagnóstico</button>
+      <button role="tab" data-panel="ajuste" aria-selected="false">Ajuste de curvas</button>
+      <button role="tab" data-panel="recta" aria-selected="false">Línea recta y recuperación</button>
+      <button role="tab" data-panel="metodologia" aria-selected="false">Metodología</button>
+    </div>
+  </nav>
+
+  <main class="contenedor">
+    <!-- ================= DATOS ================= -->
+    <section id="datos" class="panel activo" role="tabpanel">
+      <div class="dos-col">
+        <div class="col-datos">
+          <div class="tarjeta">
+            <div class="tit-tarjeta"><h2>La prueba</h2>
+              <label class="campo-ej">Ejemplo publicado
+                <select id="ejemplo"><option value="">Elegir…</option></select>
+              </label>
+            </div>
+            <p class="nota" id="fuente-ejemplo"></p>
+            <div class="rejilla-entradas">
+              <label class="campo">Caudal de bombeo Q
+                <span class="campo-doble"><input id="q" type="number" step="any" min="0"><select id="u-q">
+                  <option value="Ls">L/s</option><option value="m3h">m³/h</option><option value="m3d">m³/d</option><option value="m3s">m³/s</option><option value="gpm">gal/min (EE. UU.)</option></select></span>
+              </label>
+              <label class="campo">Fin del bombeo (vacío si no hubo recuperación)
+                <span class="con-unidad" data-u="" id="u-tp-et"><input id="tp" type="number" step="any" min="0" placeholder="—"></span>
+              </label>
+              <label class="campo">Espesor saturado b (para K y Neuman)
+                <span class="con-unidad" data-u="" id="u-b-et"><input id="b" type="number" step="any" min="0" placeholder="—"></span>
+              </label>
+            </div>
+            <fieldset class="relaciones"><legend>Unidades de los datos</legend>
+              <label class="campo">Tiempo <select id="u-t"><option value="s">segundos</option><option value="min">minutos</option><option value="h">horas</option><option value="d">días</option></select></label>
+              <label class="campo">Descenso <select id="u-s"><option value="m">m</option><option value="cm">cm</option><option value="ft">pies</option></select></label>
+              <label class="campo">Distancias y espesor <select id="u-r"><option value="m">m</option><option value="ft">pies</option></select></label>
+            </fieldset>
+          </div>
+
+          <div class="tarjeta">
+            <div class="tit-tarjeta"><h2>Pozos y piezómetros</h2>
+              <div class="acciones"><button class="boton suave mini" id="agregar-pozo" type="button">Agregar pozo</button></div>
+            </div>
+            <p class="nota">Pega dos columnas: tiempo desde el inicio del bombeo y descenso. Sirven espacios, tabulaciones, punto y coma o comas; se aceptan decimales con coma si las columnas van separadas por espacios, tabulaciones o punto y coma. Las filas de texto se saltan.</p>
+            <div id="pozos" class="sitios"></div>
+          </div>
+        </div>
+
+        <div class="col-res">
+          <div class="tarjeta">
+            <div class="tit-tarjeta"><h2>Gráfico de diagnóstico</h2>
+              <div class="fila compacta">
+                <label class="campo">Eje horizontal <select id="d-eje"><option value="t">tiempo</option><option value="tr2">tiempo / r²</option></select></label>
+                <label class="campo">Suavizado L <select id="d-L"><option value="0.1">0,1</option><option value="0.2" selected>0,2</option><option value="0.3">0,3</option><option value="0.5">0,5</option></select></label>
+              </div>
+            </div>
+            <div class="grafico-cont" id="g-diag"></div>
+            <p class="nota pie">Puntos llenos: descenso. Triángulos huecos: derivada ds/d ln t (Bourdet et al., 1989), solo en la fase de bombeo. Escala log-log.</p>
+            <details class="desplegable"><summary>Cómo leer la derivada</summary>
+              <ul class="guia-diag">
+                <li><b>Se estabiliza en una meseta:</b> flujo radial; la meseta vale 2,3Q/(4πT) por ciclo log, como la pendiente de Cooper-Jacob (Theis).</li>
+                <li><b>Cae al final mientras el descenso se aplana:</b> filtración desde un acuitardo (Hantush) o un borde de recarga.</li>
+                <li><b>Hace un valle y vuelve a subir a la misma meseta:</b> drenaje diferido de un acuífero libre (Neuman) o doble porosidad.</li>
+                <li><b>Sube al doble de la meseta:</b> barrera impermeable. Esta página no ajusta bordes; lo dice si lo ves.</li>
+                <li><b>Pendiente unitaria al inicio:</b> almacenamiento del pozo, que esta página no modela; deja esos puntos fuera del ajuste.</li>
+              </ul>
+              <p class="nota">Basado en Renard et al. (2009). La derivada amplifica el ruido: un L mayor suaviza más, pero borra detalles.</p>
+            </details>
+            <div id="d-resumen"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AJUSTE ================= -->
+    <section id="ajuste" class="panel" role="tabpanel">
+      <div class="dos-col">
+        <div class="col-datos">
+          <div class="tarjeta">
+            <h2>Modelos</h2>
+            <div class="fila">
+              <label class="check"><input type="checkbox" id="m-theis" checked> Theis (1935), confinado</label>
+              <label class="check"><input type="checkbox" id="m-hantush" checked> Hantush y Jacob (1955), semiconfinado</label>
+              <label class="check"><input type="checkbox" id="m-neuman"> Neuman (1974), libre</label>
+            </div>
+            <p class="nota" id="nota-neuman"></p>
+            <div class="rejilla-entradas">
+              <label class="campo">Usar datos desde
+                <span class="con-unidad u-t-dyn" data-u=""><input id="a-tmin" type="number" step="any" min="0" placeholder="el primero"></span></label>
+              <label class="campo">hasta
+                <span class="con-unidad u-t-dyn" data-u=""><input id="a-tmax" type="number" step="any" min="0" placeholder="el último"></span></label>
+              <label class="campo">Fase de recuperación
+                <select id="a-rec"><option value="si">Incluirla (superposición)</option><option value="no">Solo la fase de bombeo</option></select></label>
+            </div>
+            <div class="acciones principal">
+              <button class="boton" id="ajustar" type="button">Ajustar</button>
+              <span class="nota" id="ajuste-estado" aria-live="polite"></span>
+            </div>
+            <p class="nota pie">El ajuste minimiza la suma de cuadrados de los residuos del descenso, con Levenberg-Marquardt en el logaritmo de los parámetros y varios puntos de partida. Neuman tarda unos segundos.</p>
+          </div>
+          <div class="tarjeta oculto" id="t-comparacion">
+            <h2>Qué modelo sostienen los datos</h2>
+            <div id="comparacion"></div>
+          </div>
+        </div>
+        <div class="col-res">
+          <div class="vacio" id="ajuste-vacio">
+            <svg viewBox="0 0 72 46" aria-hidden="true"><path class="v-sup" d="M2 10 C 20 10, 28 14, 34 38 M38 38 C 44 14, 52 10, 70 10"/><path class="v-falla" d="M36 2 V44"/></svg>
+            <p>Elige los modelos y pulsa Ajustar.</p>
+          </div>
+          <div id="ajuste-res" class="oculto">
+            <div class="tarjeta">
+              <div class="tit-tarjeta"><h2>Ajuste</h2>
+                <div class="chips" id="chips-modelo"></div>
+              </div>
+              <div class="grafico-cont" id="g-ajuste"></div>
+              <p class="nota pie">Puntos: datos; líneas continuas: modelo; triángulos y línea fina: derivada de los datos y del modelo.</p>
+              <div class="grafico-cont" id="g-residuos"></div>
+            </div>
+            <div class="tarjeta"><h2>Parámetros</h2><div id="tabla-params"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LÍNEA RECTA ================= -->
+    <section id="recta" class="panel" role="tabpanel">
+      <div class="tarjeta">
+        <h2>Cooper y Jacob (1946)</h2>
+        <p class="nota">Recta en el gráfico semilogarítmico del descenso contra el tiempo. Vale cuando u = r²S/(4Tt) es pequeño; la ventana automática toma los puntos con u ≤ u<sub>máx</sub> y se recalcula hasta estabilizarse. En el pozo de bombeo da T, pero no S, porque las pérdidas del pozo desplazan la recta.</p>
+        <div class="fila">
+          <label class="campo">u<sub>máx</sub> <select id="cj-umax"><option value="0.01">0,01 (Kruseman y de Ridder)</option><option value="0.05">0,05 (error ≈ 2 %)</option></select></label>
+        </div>
+        <div id="cj-pozos"></div>
+      </div>
+      <div class="tarjeta" id="t-recuperacion">
+        <h2>Recuperación de Theis (1935)</h2>
+        <p class="nota">Descenso residual s′ contra log(t/t′), con t desde el inicio del bombeo y t′ desde que se apagó. La recta de los datos tardíos (t/t′ cerca de 1) da T sin depender de las pérdidas del pozo; su corte en t/t′ = 1 da el cociente S′/S.</p>
+        <div id="rec-pozos"></div>
+      </div>
+    </section>
+
+    <!-- ================= METODOLOGÍA ================= -->
+    <section id="metodologia" class="panel texto" role="tabpanel"></section>
+
+    <section class="solo-impresion" id="i-cab"></section>
+  </main>
+
+  <footer class="pie-pagina contenedor">
+    <p>Herramienta de código abierto (licencia MIT). Todo el cálculo se hace en tu navegador; los datos no se envían a ningún servidor. Revisa la pestaña Metodología antes de usar un resultado en un informe.</p>
+  </footer>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/funciones.js"></script>
+  <script src="js/ajuste.js"></script>
+  <script src="js/ejemplos.js"></script>
+  <script src="js/graficos.js"></script>
+  <script src="js/metodologia.js"></script>
+  <script src="js/app.js"></script>
+</body></html>
