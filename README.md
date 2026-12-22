@@ -58,3 +58,7 @@ Código bajo licencia [MIT](LICENSE). KaTeX bajo su propia licencia MIT. Los dat
 ## Límites
 
 No modela almacenamiento ni pérdidas del pozo, penetración parcial, bordes, caudal variable, doble porosidad ni acuitardos con almacenamiento. S que sale del pozo de bombeo no es fiable. En acuíferos libres con descensos grandes conviene corregir antes con s − s²/(2b).
+
+## Citar y cambios
+
+Los datos para citar están en [CITATION.cff](CITATION.cff) (GitHub los muestra en «Cite this repository») y los cambios, en [CHANGELOG.md](CHANGELOG.md). Cada cambio corre las pruebas de cálculo y `node tests/pagina.mjs`, que abre la página en Chrome y recorre todas las pestañas (necesita Node 22, sin instalar nada más).

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Si usas esta herramienta, cítala con estos datos."
+type: software
+title: "Análisis de pruebas de bombeo"
+authors:
+  - family-names: Conteron
+    given-names: Henry
+url: "https://henryconteron.github.io/pruebas-bombeo/"
+repository-code: "https://github.com/henryconteron/pruebas-bombeo"
+license: MIT
+abstract: "Análisis de pruebas de bombeo: Theis, Cooper-Jacob, recuperación de Theis, Hantush-Jacob y Neuman, con ajuste por mínimos cuadrados, incertidumbre, gráfico de diagnóstico con la derivada de Bourdet e informe."
+keywords:
+  - "hidrogeología"
+  - "pruebas de bombeo"
+  - "Theis"
+  - "acuíferos"
