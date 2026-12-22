@@ -101,6 +101,7 @@ seccion("Validación con pruebas publicadas");
   rel(Tft, 22980, 0.01, "Lohman T contra AQTESOLV"); rel(n.params.Sy, 0.15, 0.01, "Lohman Sy contra AQTESOLV"); rel(n.params.S, 0.008166, 0.06, "Lohman S contra AQTESOLV"); rel(n.params.kd, 0.25, 0.2, "Lohman Kz/Kr contra AQTESOLV (dentro de 20 %)");
   var th = A.ajustar("theis", lo.prueba, lo.pozos);
   ok(n.aicc < th.aicc - 10, "Lohman: AICc prefiere Neuman a Theis");
+  var K1 = th.k + 1; rel(th.aicc, th.n * Math.log(th.ssr / th.n) + 2 * K1 + 2 * K1 * (K1 + 1) / (th.n - K1 - 1), 1e-12, "el AICc cuenta la varianza como parámetro");
   var hx = ejemplo("hardinxveld");
   var rc = A.recuperacionTheis(hx.pozos[0].datos, hx.prueba.Q, hx.prueba.tp);
   // MLU (Carlson y Randall, 2012, con dos capas y resistencia de pozo): K = 51.53 m/d → T = 1391 m²/d con b = 27 m
@@ -112,9 +113,18 @@ seccion("Cooper-Jacob y recuperación con datos sintéticos exactos");
   var d = []; for (var i = 0; i < 30; i++) { var t = 1e-3 * Math.pow(10, i * 0.15); d.push([t, P.descensoTheis(t, 20, 1000, 500, 2e-4)]); }
   var c = A.cooperJacob(d, 20, 1000, { umax: 0.01 });
   ok(c.uInicio <= 0.01, "ventana automática con u ≤ 0,01"); rel(c.T, 500, 0.01, "Cooper-Jacob T con u ≤ 0,01"); rel(c.S, 2e-4, 0.05, "Cooper-Jacob S con u ≤ 0,01");
+  // descenso que baja o se queda quieto: no hay T que calcular
+  [d.map(function (q) { return [q[0], 5 - q[1]]; }), d.map(function (q) { return [q[0], 2]; })].forEach(function (malos, i) {
+    var err = ""; try { A.cooperJacob(malos, 20, 1000, { umax: 0.01 }); } catch (e) { err = e.message; }
+    ok(/no crece con el tiempo/.test(err), "Cooper-Jacob rechaza una pendiente " + (i ? "nula" : "negativa"));
+    err = ""; try { A.cooperJacob(malos, 20, 1000, { tmin: 0.01, tmax: 1 }); } catch (e) { err = e.message; }
+    ok(/no crece con el tiempo/.test(err), "también con ventana manual (" + i + ")");
+  });
   var tp = 1, dr = [];
   for (i = 1; i < 40; i++) { var tt = tp + 1e-3 * Math.pow(10, i * 0.1); dr.push([tt, P.descensoTheis(tt, 20, 1000, 500, 2e-4) - P.descensoTheis(tt - tp, 20, 1000, 500, 2e-4)]); }
   var rc = A.recuperacionTheis(dr, 1000, tp);
+  var mal = ""; try { A.recuperacionTheis(dr.map(function (q) { return [q[0], 3 - q[1]]; }), 1000, tp); } catch (e) { mal = e.message; }
+  ok(/no disminuye con el tiempo/.test(mal), "la recuperación rechaza una pendiente negativa");
   rel(rc.T, 500, 0.01, "recuperación de Theis T"); rel(rc.cocienteSprimaS, 1, 0.02, "S′/S = 1 cuando no cambia el almacenamiento");
 })();
 

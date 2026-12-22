@@ -269,7 +269,8 @@
     var enLimite = libres.filter(function (nm, i) {
       var l = M.limites[nm]; return Math.abs(Math.log(p[nm]) - Math.log(l[0])) < 1e-3 || Math.abs(Math.log(p[nm]) - Math.log(l[1])) < 1e-3;
     });
-    var aicc = n * Math.log(res.f / n) + 2 * k + (n - k - 1 > 0 ? 2 * k * (k + 1) / (n - k - 1) : Infinity);
+    // El AICc cuenta también la varianza de los residuos, que se estima con los datos (Hurvich y Tsai, 1989).
+    var ka = k + 1, aicc = n * Math.log(res.f / n) + 2 * ka + (n - ka - 1 > 0 ? 2 * ka * (ka + 1) / (n - ka - 1) : Infinity);
     var derivados = {};
     if (prueba.b > 0) { derivados.K = p.T / prueba.b; derivados.Ss = p.S / prueba.b; }
     if (modelo === "hantush") { derivados.c = p.L * p.L / p.T; if (prueba.b > 0) derivados.K = p.T / prueba.b; }
@@ -334,6 +335,7 @@
       }
       res = ajustarVentana(ventana);
     }
+    if (!(res.rl.m > 0)) throw new Error("En la ventana elegida el descenso no crece con el tiempo (pendiente " + res.rl.m.toPrecision(3) + " m por ciclo), y la recta daría una T negativa o infinita. Revisa si el nivel ya se estabilizó, si hubo recarga o si el caudal cambió, o elige otra ventana.");
     var rl = res.rl, n = rl.n, gl = n - 2, tq = gl > 0 ? tQuantil(0.975, gl) : NaN;
     // ln T = cte − ln m ; ln S = ln(2.25 T/r²) + ln t0, ln t0 = −(a/m) ln10
     var sdLnT = rl.se_m / rl.m;
@@ -364,6 +366,7 @@
     else ventana = d.slice(0, Math.max(3, Math.ceil(d.length / 2))); // la mitad más tardía (t/t' pequeño)
     if (ventana.length < 3) throw new Error("La ventana elegida tiene menos de 3 datos.");
     var rl = regresionLineal(ventana.map(function (q) { return q.x; }), ventana.map(function (q) { return q.s; }));
+    if (!(rl.m > 0)) throw new Error("En la ventana elegida el descenso residual no disminuye con el tiempo (pendiente " + rl.m.toPrecision(3) + " m por ciclo), y la recta daría una T negativa o infinita. Revisa la duración del bombeo y los datos, o elige otra ventana.");
     var T = 2.302585093 * Q / (4 * Math.PI * rl.m);
     var gl = rl.n - 2, tq = gl > 0 ? tQuantil(0.975, gl) : NaN, sd = rl.se_m / rl.m;
     // corte en t/t' = 1: s'0 = (2.3Q/4πT) log10(S'/S)

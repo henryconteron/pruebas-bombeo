@@ -51,8 +51,8 @@
     "<p>Se minimiza " + i("\\sum (s_{obs} - s_{mod})^2") + " sobre todos los pozos marcados, con los parámetros en logaritmo (siempre positivos y de escala parecida), por Levenberg-Marquardt (Marquardt, 1963) con jacobiano por diferencias centrales. Se arranca desde varios puntos (la recta de Cooper-Jacob de la mitad tardía da " + i("T") + " y " + i("S") + "; para " + i("L") + ", " + i("S_y") + " y " + i("K_z/K_r") + " se prueban valores típicos) y se sigue el mejor. Los límites permitidos son amplios (por ejemplo " + i("10^{-9} \\le S \\le 0{,}7") + "); si un parámetro queda en el borde, la página avisa de que los datos no lo acotan.</p>",
     "<p>El intervalo del 95 % sale de la covarianza linealizada " + i("\\hat\\sigma^2 (J^\\top J)^{-1}") + " en el espacio logarítmico, con " + i("\\hat\\sigma^2 = SSR/(n-k)") + " y el cuantil de la t de Student con " + i("n-k") + " grados de libertad; por eso es asimétrico en unidades físicas. Ese intervalo supone residuos independientes, y en una prueba de bombeo casi nunca lo son: el modelo sigue la tendencia pero no las ondulaciones, y los residuos vecinos se parecen. La columna \"con autocorrelación\" ensancha el intervalo con un modelo AR(1) de los residuos, multiplicando la desviación por " + i("\\sqrt{(1+\\rho_1)/(1-\\rho_1)}") + ", donde " + i("\\rho_1") + " es la correlación entre residuos consecutivos de cada pozo (la corrección clásica del tamaño de muestra efectivo). Es la que conviene informar. Ninguno de los dos incluye el error del modelo conceptual, que suele ser mayor.</p>",
     "<p>Para comparar modelos se usa el criterio de Akaike corregido para muestras pequeñas (Hurvich y Tsai, 1989):</p>",
-    ec("\\mathrm{AICc} = n\\ln\\frac{SSR}{n} + 2k + \\frac{2k(k+1)}{n-k-1}"),
-    "<p>Una diferencia menor que 2 no distingue modelos; mayor que 4 favorece al de menor AICc. Con residuos autocorrelacionados el AICc exagera las diferencias, así que la página lo usa como guía, junto con la forma de la derivada y que los parámetros queden acotados.</p>",
+    ec("\\mathrm{AICc} = n\\ln\\frac{SSR}{n} + 2K + \\frac{2K(K+1)}{n-K-1}, \\qquad K = k + 1"),
+    "<p>" + i("k") + " es el número de parámetros del modelo que se ajustan y el uno que se suma es la varianza de los residuos, que también se estima con los datos. Una diferencia menor que 2 no distingue modelos; mayor que 4 favorece al de menor AICc. Con residuos autocorrelacionados el AICc exagera las diferencias, así que la página lo usa como guía, junto con la forma de la derivada y que los parámetros queden acotados.</p>",
 
     "<h3>8. Derivada de Bourdet</h3>",
     "<p>" + i("ds/d\\ln t") + " en cada punto como promedio ponderado de las pendientes a izquierda y derecha, tomando vecinos separados al menos " + i("L") + " en " + i("\\ln t") + " (Bourdet et al., 1989):</p>",
@@ -60,7 +60,7 @@
     "<p>En flujo radial la derivada es constante e igual a " + i("Q/(4\\pi T)") + ". La lectura de las formas típicas sigue a Renard et al. (2009). La derivada se calcula solo en la fase de bombeo.</p>",
 
     "<h3>9. Verificación</h3>",
-    "<p>Las pruebas automáticas (317 comprobaciones, <code>node tests/pruebas.js</code>) cubren:</p>",
+    "<p>Las pruebas automáticas (323 comprobaciones, <code>node tests/pruebas.js</code>) cubren:</p>",
     "<div class='tabla'><table><thead><tr><th>Qué</th><th>Contra qué</th><th>Diferencia</th></tr></thead><tbody>",
     fila(["W(u), 23 valores de 10⁻¹² a 700", "mpmath, 30 dígitos", "&lt; 2·10⁻¹⁴"]),
     fila(["K₀, 17 valores", "mpmath", "&lt; 2·10⁻¹⁴"]),
