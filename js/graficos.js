@@ -126,11 +126,7 @@
     copia.setAttribute("width", vb.width); copia.setAttribute("height", vb.height);
     return new XMLSerializer().serializeToString(copia);
   }
-  function descargar(nombre, contenido, tipo) {
-    var b = contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo || "text/plain" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nombre; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  }
+  var descargar = raiz.Nucleo.descargar;
   function exportarSVG(svg, nombre) { descargar(nombre, svgEnLinea(svg), "image/svg+xml"); }
   function exportarPNG(svg, nombre) {
     var texto = svgEnLinea(svg), vb = svg.viewBox.baseVal, esc = 2.5;

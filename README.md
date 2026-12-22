@@ -48,6 +48,7 @@ js/estado.js          revisión del estado que llega por enlace o guardado
 js/app.js             interfaz
 js/metodologia.js     pestaña de metodología
 vendor/katex/         KaTeX para las ecuaciones (MIT)
+vendor/nucleo/        geo-nucleo, funciones comunes con mis otras herramientas (MIT; no se edita aquí)
 tests/                pruebas y scripts de referencia
 ```
 

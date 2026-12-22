@@ -30,23 +30,7 @@
 
   /* ---------------- lectura de datos ---------------- */
   function num(v) { return v === "" || v === null || v === undefined ? NaN : Number(String(v).replace(",", ".")); }
-  function leerTexto(texto) {
-    var filas = [], saltadas = 0;
-    String(texto || "").split(/\r\n|\r|\n/).forEach(function (l) {
-      l = l.trim(); if (!l) return;
-      var partes;
-      if (/[;\t]/.test(l)) partes = l.split(/[;\t]+/).map(function (x) { return x.trim().replace(",", "."); });
-      else if (/\s/.test(l)) partes = l.split(/\s+/).map(function (x) { return x.replace(",", "."); });
-      else partes = l.split(",");
-      var a = Number(partes[0]), b = Number(partes[1]);
-      if (partes.length < 2 || !isFinite(a) || !isFinite(b) || partes[0] === "" || partes[1] === "") { saltadas++; return; }
-      filas.push([a, b]);
-    });
-    var neg = filas.filter(function (f) { return f[1] < 0; }).length, invertido = false;
-    if (filas.length && neg > 0.6 * filas.length) { filas = filas.map(function (f) { return [f[0], -f[1]]; }); invertido = true; }
-    filas.sort(function (x, y) { return x[0] - y[0]; });
-    return { filas: filas, saltadas: saltadas, invertido: invertido };
-  }
+  var leerTexto = Lectura.leerTexto;
   // prueba y pozos en unidades internas (m, d, m³/d)
   function interno() {
     var u = estado.u, prueba = { Q: num(estado.Q) * FQ[u.Q], tp: num(estado.tp) > 0 ? num(estado.tp) * FT[u.t] : 0, b: num(estado.b) > 0 ? num(estado.b) * FL[u.r] : 0 };
@@ -62,7 +46,7 @@
   function f3(v, d) { if (!isFinite(v)) return "—"; var a = Math.abs(v); d = d || 3; if (a !== 0 && (a < 1e-3 || a >= 1e5)) { var e = Math.floor(Math.log10(a)); return (v / Math.pow(10, e)).toFixed(d - 1).replace(".", ",") + "·10" + sup(e); } return Number(v.toPrecision(d)).toLocaleString("es", { maximumSignificantDigits: d }); }
   function sup(e) { var m = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" }; return String(e).split("").map(function (c) { return m[c]; }).join(""); }
   function ic(par) { return par ? f3(par[0]) + " – " + f3(par[1]) : "—"; }
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var esc = Nucleo.esc;
   function utxt() { return NT[estado.u.t]; }
 
   /* ---------------- pestañas ---------------- */
@@ -130,7 +114,8 @@
   }
   function infoPozo(d, p) {
     var l = leerTexto(p.texto), t = l.filas.length + " datos";
-    if (l.saltadas) t += " · " + l.saltadas + " filas saltadas";
+    if (l.saltadas.length) t += " · no entendí " + (l.saltadas.length === 1 ? "la fila " : "las filas ") + l.saltadas.slice(0, 5).join(", ") + (l.saltadas.length > 5 ? " y " + (l.saltadas.length - 5) + " más" : "");
+    if (l.miles.length) t += " · «" + l.miles[0] + "» parece llevar separador de miles: escríbelo sin él";
     if (l.invertido) t += " · los descensos venían negativos (niveles); se cambió el signo";
     d.querySelector("[data-info]").textContent = t;
   }

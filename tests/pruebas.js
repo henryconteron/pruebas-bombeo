@@ -154,5 +154,17 @@ seccion("Utilidades");
 rel(A.tQuantil(0.975, 10), 2.228138852, 1e-8, "t de Student 0,975 con 10 gl");
 rel(A.tQuantil(0.975, 3), 3.182446305, 1e-8, "t de Student 0,975 con 3 gl");
 
+// Tiempo y descenso pegados
+(function () {
+  var leer = require(path.join(__dirname, "../js/lectura.js")).leerTexto;
+  function f(t) { return JSON.stringify(leer(t).filas); }
+  ok(f("0.5, 0.10\n1, 0.22\n1.5, 0.31\n2, 0.40") === "[[0.5,0.1],[1,0.22],[1.5,0.31],[2,0.4]]", "CSV con coma y espacio: " + f("0.5, 0.10\n1, 0.22\n1.5, 0.31\n2, 0.40"));
+  ["0,5; 1,2", "0,5 1,2", "0,5\t1,2", "0.5,1.2", "0.5 1.2 nota"].forEach(function (t) { ok(f(t) === "[[0.5,1.2]]", "«" + t + "»: " + f(t)); });
+  ["0,5,1,2", "0,5, 1,2", "tiempo;descenso", "5", "1;2x"].forEach(function (t) { var r = leer(t); ok(!r.filas.length && r.saltadas[0] === 1, "«" + t + "» se salta"); });
+  var r = leer("600;1,1\n900;1,2\n1.200;1,3\n1500;1,4"); ok(r.filas.length === 3 && r.saltadas[0] === 3 && r.miles[0] === "1.200", "miles: " + JSON.stringify(r));
+  ok(leer("1.100;1\n1.200;2\n1.300;3").filas.length === 3, "decimales de tres cifras en orden");
+  ok(leer("1;-0,1\n2;-0,2").invertido === true && f("2;3\n1;2") === "[[1,2],[2,3]]", "signo y orden");
+})();
+
 console.log("\n" + (total - fallas) + " de " + total + " pruebas bien" + (fallas ? ", " + fallas + " fallas" : ""));
 process.exit(fallas ? 1 : 0);
