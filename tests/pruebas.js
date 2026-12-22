@@ -124,6 +124,22 @@ seccion("Derivada de Bourdet");
   A.derivadaBourdet(d, 0.2).forEach(function (q) { rel(q[1], 0.7, 1e-12, "derivada de a + b ln t = b"); });
 })();
 
+seccion("Estado recibido por enlace o guardado");
+(function () {
+  var N = require(path.join(__dirname, "../js/estado.js")).normalizar, MALO = '"><img src=q onerror="alert(1)">';
+  function base() { var e = EJ[0]; return JSON.parse(JSON.stringify({ ejemplo: e.id, u: e.u, Q: e.Q, tp: e.tp, b: e.b, pozos: e.pozos.map(function (p) { return { nombre: p.nombre, r: p.r, bombeo: false, usar: true, texto: p.datos }; }), modelos: { theis: true, hantush: true, neuman: false }, eje: "t", L: 0.2 })); }
+  ok(JSON.stringify(N(base())) === JSON.stringify(base()), "un estado válido no cambia");
+  var b = base(); b.pozos[0].r = "30,5"; ok(N(b).pozos[0].r === "30,5", "r escrita como texto con coma se conserva");
+  b = base(); b.pozos[0].r = ""; ok(N(b).pozos[0].r === "", "r vacía se conserva");
+  b = base(); b.pozos[0].r = MALO; ok(N(b).pozos[0].r === "", "r que no es un número queda vacía");
+  b = base(); b.Q = MALO; b.tp = {}; b.b = [1]; var n = N(b); ok(n.Q === null && n.tp === null && n.b === null, "Q, tp y b que no son números quedan vacíos");
+  b = base(); b.u = { t: MALO, s: "constructor", r: null, Q: "__proto__" }; n = N(b); ok(n.u.t === "min" && n.u.s === "m" && n.u.r === "m" && n.u.Q === "Ls", "unidades desconocidas pasan a las habituales");
+  b = base(); b.eje = MALO; b.L = MALO; b.modelos = MALO; b.ejemplo = MALO; n = N(b); ok(n.eje === "t" && n.L === 0.2 && n.modelos.theis === true && n.ejemplo === "", "opciones desconocidas pasan a las de la página");
+  b = base(); b.pozos = [null, 3, { nombre: 5, r: 10, texto: 7 }]; n = N(b); ok(n.pozos.length === 1 && n.pozos[0].nombre === "" && n.pozos[0].texto === "" && n.pozos[0].usar === true, "pozos incompletos se completan o se descartan");
+  b = base(); b.extra = MALO; b.pozos[0].extra = MALO; ok(JSON.stringify(N(b)).indexOf("onerror") < 0, "los campos desconocidos no pasan");
+  ok([null, 3, "x", [], {}, { pozos: [] }, { pozos: "x" }].every(function (x) { return N(x) === null; }), "sin pozos legibles no hay estado");
+})();
+
 seccion("Utilidades");
 rel(A.tQuantil(0.975, 10), 2.228138852, 1e-8, "t de Student 0,975 con 10 gl");
 rel(A.tQuantil(0.975, 3), 3.182446305, 1e-8, "t de Student 0,975 con 3 gl");

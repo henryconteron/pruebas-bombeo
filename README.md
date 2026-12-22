@@ -23,7 +23,7 @@ La pestaña **Metodología** tiene las ecuaciones, la derivación de la solució
 ## Verificación
 
 ```
-node tests/pruebas.js                         # 307 pruebas, ~40 s
+node tests/pruebas.js                         # 317 pruebas, ~40 s
 python3 tests/generar_referencias.py          # vuelve a calcular las referencias (mpmath, scipy; lento)
 python3 tests/comparar_ttim.py tests/ttim_neuman.json   # comparación con TTim (pip install ttim)
 npx http-server -p 8125 . && NODE_PATH=… node tests/interfaz.js   # interfaz en Chrome sin ventana (puppeteer)
@@ -44,6 +44,7 @@ js/ajuste.js          ajuste, incertidumbre, Cooper-Jacob, recuperación, deriva
 js/trabajador.js      ajuste en segundo plano (Web Worker)
 js/ejemplos.js        pruebas publicadas
 js/graficos.js        gráficos SVG y exportación
+js/estado.js          revisión del estado que llega por enlace o guardado
 js/app.js             interfaz
 js/metodologia.js     pestaña de metodología
 vendor/katex/         KaTeX para las ecuaciones (MIT)

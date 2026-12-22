@@ -60,7 +60,7 @@
     "<p>En flujo radial la derivada es constante e igual a " + i("Q/(4\\pi T)") + ". La lectura de las formas típicas sigue a Renard et al. (2009). La derivada se calcula solo en la fase de bombeo.</p>",
 
     "<h3>9. Verificación</h3>",
-    "<p>Las pruebas automáticas (307 comprobaciones, <code>node tests/pruebas.js</code>) cubren:</p>",
+    "<p>Las pruebas automáticas (317 comprobaciones, <code>node tests/pruebas.js</code>) cubren:</p>",
     "<div class='tabla'><table><thead><tr><th>Qué</th><th>Contra qué</th><th>Diferencia</th></tr></thead><tbody>",
     fila(["W(u), 23 valores de 10⁻¹² a 700", "mpmath, 30 dígitos", "&lt; 2·10⁻¹⁴"]),
     fila(["K₀, 17 valores", "mpmath", "&lt; 2·10⁻¹⁴"]),

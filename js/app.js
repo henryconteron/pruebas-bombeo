@@ -22,8 +22,8 @@
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* sin espacio */ } }
   function cargar() {
     var h = location.hash.match(/^#d=(.+)$/);
-    if (h) { try { estado = JSON.parse(decodeURIComponent(escape(atob(h[1])))); history.replaceState(null, "", location.pathname); aviso("Datos cargados desde el enlace."); return; } catch (e) { aviso("El enlace no se pudo leer."); } }
-    try { var g = JSON.parse(localStorage.getItem(CLAVE)); if (g && g.pozos) { estado = g; return; } } catch (e) { /* nada */ }
+    if (h) { try { estado = Estado.normalizar(JSON.parse(decodeURIComponent(escape(atob(h[1]))))); if (!estado) throw new Error("sin pozos"); history.replaceState(null, "", location.pathname); aviso("Datos cargados desde el enlace."); return; } catch (e) { aviso("El enlace no se pudo leer."); } }
+    try { var g = Estado.normalizar(JSON.parse(localStorage.getItem(CLAVE))); if (g) { estado = g; return; } } catch (e) { /* nada */ }
     estado = desdeEjemplo(EJEMPLOS[0]);
   }
   function aviso(t) { var n = $("nota-estado"); n.textContent = t; n.classList.remove("oculta"); clearTimeout(aviso.t); aviso.t = setTimeout(function () { n.classList.add("oculta"); }, 4000); }
@@ -105,7 +105,7 @@
       var d = document.createElement("div"); d.className = "sitio";
       d.innerHTML = '<div class="sitio-cab"><span class="punto-color s-p' + (i % 6) + '"></span><input type="text" aria-label="Nombre" value="' + esc(p.nombre || "") + '" data-k="nombre">' +
         '<button type="button" class="boton suave mini" data-quitar>Quitar</button></div>' +
-        '<div class="fila"><label class="campo">Distancia al pozo de bombeo r<span class="con-unidad" data-u="' + (estado.u.r === "ft" ? "pies" : "m") + '"><input type="number" step="any" min="0" value="' + (p.r === undefined ? "" : p.r) + '" data-k="r"></span></label>' +
+        '<div class="fila"><label class="campo">Distancia al pozo de bombeo r<span class="con-unidad" data-u="' + (estado.u.r === "ft" ? "pies" : "m") + '"><input type="number" step="any" min="0" value="' + (p.r === undefined ? "" : esc(p.r)) + '" data-k="r"></span></label>' +
         '<label class="check"><input type="checkbox" data-k="bombeo"' + (p.bombeo ? " checked" : "") + '> Es el pozo de bombeo (r = radio del pozo)</label>' +
         '<label class="check"><input type="checkbox" data-k="usar"' + (p.usar !== false ? " checked" : "") + '> Usar en el ajuste</label></div>' +
         '<textarea rows="6" spellcheck="false" aria-label="Tiempo y descenso" data-k="texto">' + esc(p.texto || "") + '</textarea>' +
