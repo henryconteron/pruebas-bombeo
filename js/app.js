@@ -14,18 +14,22 @@
   /* ---------------- estado ---------------- */
   function desdeEjemplo(ej) {
     return {
-      ejemplo: ej.id, u: { t: ej.u.t, s: ej.u.s, r: ej.u.r, Q: ej.u.Q }, Q: ej.Q, tp: ej.tp, b: ej.b,
+      v: 2, ejemplo: ej.id, u: { t: ej.u.t, s: ej.u.s, r: ej.u.r, Q: ej.u.Q }, Q: ej.Q, tp: ej.tp, b: ej.b,
       pozos: ej.pozos.map(function (p) { return { nombre: p.nombre, r: p.r, bombeo: !!p.bombeo, usar: true, texto: p.datos }; }),
       modelos: { theis: true, hantush: ej.id !== "lohman", neuman: ej.id === "lohman" }, eje: "t", L: 0.2
     };
   }
+  function vacio() { return { v: 2, ejemplo: "", u: { t: "min", s: "m", r: "m", Q: "Ls" }, Q: null, tp: null, b: null, pozos: [{ nombre: "Piezómetro 1", r: "", bombeo: false, usar: true, texto: "" }], modelos: { theis: true, hantush: true, neuman: false }, eje: "t", L: 0.2 }; }
   function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* sin espacio */ } }
   function cargar() {
     var h = location.hash.match(/^#d=(.+)$/);
-    if (h) { try { estado = Estado.normalizar(JSON.parse(decodeURIComponent(escape(atob(h[1]))))); if (!estado) throw new Error("sin pozos"); history.replaceState(null, "", location.pathname); aviso("Datos cargados desde el enlace."); return; } catch (e) { aviso("El enlace no se pudo leer."); } }
-    try { var g = Estado.normalizar(JSON.parse(localStorage.getItem(CLAVE))); if (g) { estado = g; return; } } catch (e) { /* nada */ }
-    estado = desdeEjemplo(EJEMPLOS[0]);
+    if (h) { try { estado = Estado.normalizar(JSON.parse(decodeURIComponent(escape(atob(h[1]))))); if (!estado) throw new Error("sin pozos"); estado.v = 2; llegoEnlace = true; return; } catch (e) { aviso("El enlace no se pudo leer."); } }
+    try { var g = Estado.normalizar(JSON.parse(localStorage.getItem(CLAVE))); 
+      // La versión anterior guardaba sola el ejemplo inicial: si sigue ahí, no son datos de la persona.
+      if (g && !(g.v !== 2 && g.ejemplo)) { estado = g; estado.v = 2; return; } } catch (e) { /* nada */ }
+    estado = vacio();
   }
+  var llegoEnlace = false;
   function aviso(t) { var n = $("nota-estado"); n.textContent = t; n.classList.remove("oculta"); clearTimeout(aviso.t); aviso.t = setTimeout(function () { n.classList.add("oculta"); }, 4000); }
 
   /* ---------------- lectura de datos ---------------- */
@@ -51,15 +55,16 @@
 
   /* ---------------- pestañas ---------------- */
   var pestanaActiva = "datos";
-  document.querySelectorAll(".pestanas button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".pestanas button").forEach(function (x) { x.classList.toggle("activa", x === b); x.setAttribute("aria-selected", x === b); });
-      document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("activo", p.id === b.dataset.panel); });
-      pestanaActiva = b.dataset.panel;
-      if (pestanaActiva === "recta") dibujarRecta();
-      if (pestanaActiva === "metodologia") Metodologia.mostrar($("metodologia"));
-    });
-  });
+  function abrirPanel(id, sinPaso) {
+    document.querySelectorAll(".pestanas button").forEach(function (x) { var si = x.dataset.panel === id; x.classList.toggle("activa", si); x.setAttribute("aria-selected", si); });
+    document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("activo", p.id === id); });
+    pestanaActiva = id; Marco.detalle(id, sinPaso);
+    if (id === "medidas") dibujarDiagnostico();
+    if (id === "ajuste" && resultados._contexto) mostrarAjuste();
+    if (id === "recta") dibujarRecta();
+    if (id === "metodologia") Metodologia.mostrar($("metodologia"));
+  }
+  document.querySelectorAll(".pestanas button").forEach(function (b) { b.addEventListener("click", function () { abrirPanel(b.dataset.panel); }); });
 
   /* ---------------- formulario ---------------- */
   function pintarFormulario() {
@@ -80,7 +85,7 @@
     document.querySelectorAll(".u-t-dyn").forEach(function (e) { e.dataset.u = utxt(); });
     var nb = $("nota-neuman"), sinB = !(num(estado.b) > 0);
     $("m-neuman").disabled = sinB;
-    nb.textContent = sinB ? "Neuman necesita el espesor saturado b (pestaña Datos)." : "";
+    nb.textContent = sinB ? "Neuman necesita el espesor saturado b (sección El bombeo)." : "";
     if (sinB) $("m-neuman").checked = false;
   }
   function pintarPozos() {
@@ -122,7 +127,7 @@
   function cambio(pozoDiv) {
     if (pozoDiv) { var i = Array.prototype.indexOf.call($("pozos").children, pozoDiv); infoPozo(pozoDiv, estado.pozos[i]); }
     resultados = {}; $("ajuste-res").classList.add("oculto"); $("ajuste-vacio").classList.remove("oculto"); $("t-comparacion").classList.add("oculto");
-    guardar(); dibujarDiagnostico();
+    $("ajuste-estado").textContent = ""; vez++; guardar(); dibujarDiagnostico();
     if (pestanaActiva === "recta") dibujarRecta();
   }
   [["q", "Q"], ["tp", "tp"], ["b", "b"]].forEach(function (par) {
@@ -162,7 +167,7 @@
     if (!series.length) { $("g-diag").innerHTML = '<p class="nota">Sin datos.</p>'; $("d-resumen").innerHTML = ""; return; }
     Graficos.dibujar($("g-diag"), { titulo: "Gráfico de diagnóstico", x: { log: true, titulo: tituloX }, y: { log: true, titulo: "Descenso y derivada (m)" }, series: series, leyendaAbajo: true, leyendaDerecha: true });
     $("d-resumen").innerHTML = res.length ? '<p class="nota">Si la derivada tardía es la meseta del flujo radial, T ≈ Q/(4π·ds/d ln t): ' +
-      res.map(function (r) { return esc(r.nombre) + " " + f3(r.T) + " m²/d"; }).join(" · ") + '. Es solo una referencia rápida; el ajuste está en la pestaña siguiente.</p>' : "";
+      res.map(function (r) { return esc(r.nombre) + " " + f3(r.T) + " m²/d"; }).join(" · ") + '. Es solo una referencia rápida; el ajuste está en El acuífero.</p>' : "";
   }
 
   /* ---------------- ajuste ---------------- */
@@ -172,8 +177,9 @@
     if (trabajador) { var id = ++idTrab; pendientes[id] = cb; trabajador.postMessage({ id: id, modelo: modelo, prueba: prueba, pozos: pozos, opciones: opciones }); return; }
     setTimeout(function () { try { cb({ ok: true, resultado: Ajuste.ajustar(modelo, prueba, pozos, opciones) }); } catch (e) { cb({ ok: false, error: e.message }); } }, 20);
   }
+  var vez = 0; // cambia con los datos: un ajuste que termina tarde no se muestra
   $("ajustar").addEventListener("click", function () {
-    var I = interno();
+    var mia = ++vez, I = interno();
     if (!(I.prueba.Q > 0)) { $("ajuste-estado").textContent = "Falta el caudal Q."; return; }
     var malos = I.pozos.filter(function (w) { return w.usar && !(w.r > 0); });
     if (malos.length) { $("ajuste-estado").textContent = "Falta la distancia r de " + malos.map(function (w) { return w.nombre; }).join(", ") + "."; return; }
@@ -190,11 +196,11 @@
       ajustarModelo(m, I.prueba, pozosAj, opciones, function (r) {
         if (r.ok) resultados[m] = r.resultado; else errores.push(NOMBRE[m] + ": " + r.error);
         if (--faltan === 0) {
-          btn.disabled = false;
+          btn.disabled = false; if (mia !== vez) { resultados = {}; Marco.refrescar(); return; }
           $("ajuste-estado").textContent = errores.join(" · ");
           resultados._contexto = { prueba: I.prueba, pozos: I.pozos, opciones: opciones };
           modeloVisto = mejorModelo();
-          mostrarAjuste();
+          mostrarAjuste(); Marco.refrescar();
         }
       });
     });
@@ -208,7 +214,7 @@
     mods.forEach(function (m) { var b = document.createElement("button"); b.type = "button"; b.textContent = NOMBRE[m]; b.className = m === modeloVisto ? "activa" : ""; b.onclick = function () { modeloVisto = m; mostrarAjuste(); }; chips.appendChild(b); });
     dibujarAjuste(); tablaParametros(); comparacion();
   }
-  function dibujarAjuste() {
+  function dibujarAjuste(caja, ancho) {
     var R = resultados[modeloVisto], C = resultados._contexto, tconv = 1 / FT[estado.u.t], series = [], resid = [];
     C.pozos.forEach(function (w, i) {
       if (!w.usar || !w.datos.length) return;
@@ -225,7 +231,8 @@
       series.push({ tipo: "linea", datos: dm, clase: cl + " fina" });
     });
     R.residuos.forEach(function (q) { resid.push({ i: q.iw, p: [q.t * tconv, -q.e] }); });
-    Graficos.dibujar($("g-ajuste"), { titulo: "Ajuste " + R.nombre, x: { log: true, titulo: "Tiempo (" + utxt() + ")" }, y: { log: true, titulo: "Descenso (m)" }, series: series, leyendaAbajo: true, leyendaDerecha: true });
+    Graficos.dibujar(caja || $("g-ajuste"), { ancho: ancho, alto: ancho ? 320 : 0, titulo: "Ajuste " + R.nombre, x: { log: true, titulo: "Tiempo (" + utxt() + ")" }, y: { log: true, titulo: "Descenso (m)" }, series: series, leyendaAbajo: true, leyendaDerecha: true });
+    if (caja) return;
     var sr = [];
     C.pozos.forEach(function (w, i) { var d = resid.filter(function (q) { return q.i === i; }).map(function (q) { return q.p; }); if (d.length) sr.push({ tipo: "puntos", datos: d, clase: "s-p" + (i % 6), r: 3 }); });
     var ext = R.residuos.reduce(function (m, q) { return Math.max(m, Math.abs(q.e)); }, 0) * 1.15 || 0.01;
@@ -314,7 +321,7 @@
     });
     // recuperación
     var rc = $("rec-pozos"); rc.innerHTML = "";
-    if (!(I.prueba.tp > 0)) { rc.innerHTML = '<p class="nota">Pon el tiempo de fin del bombeo en la pestaña Datos para analizar la recuperación.</p>'; return; }
+    if (!(I.prueba.tp > 0)) { rc.innerHTML = '<p class="nota">Pon el tiempo de fin del bombeo en El bombeo para analizar la recuperación.</p>'; return; }
     var alguno = false;
     I.pozos.forEach(function (w, i) {
       var rec = w.datos.filter(function (q) { return q[0] > I.prueba.tp; }); if (rec.length < 3) return;
@@ -360,23 +367,18 @@
     if (url.length > 60000) { aviso("Los datos son demasiado largos para un enlace; usa el CSV."); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { aviso("Enlace copiado."); }, function () { prompt("Copia el enlace:", url); });
   };
-  $("x-borrar").onclick = function () { cerrarMenu(); estado = desdeEjemplo(EJEMPLOS[0]); cjOpc = {}; recOpc = {}; pintarFormulario(); cambio(); aviso("Se cargó el ejemplo inicial."); };
-  $("x-informe").onclick = function () {
-    cerrarMenu();
-    var I = interno(), cab = $("i-cab");
-    cab.innerHTML = "<p>Informe generado el " + new Date().toLocaleString("es") + " · Q = " + f3(I.prueba.Q) + " m³/d" + (I.prueba.tp ? " · bombeo hasta " + f3(I.prueba.tp * 1440) + " min" : "") + (I.prueba.b ? " · b = " + f3(I.prueba.b) + " m" : "") + " · pozos: " + I.pozos.map(function (w) { return esc(w.nombre) + " (r = " + f3(w.r) + " m)"; }).join(", ") + ".</p>";
-    document.body.classList.add("informe");
-    document.querySelectorAll(".panel").forEach(function (p) { if (p.id !== "metodologia") p.classList.add("activo"); });
-    dibujarRecta();
-    setTimeout(function () { window.print(); }, 150);
+  $("x-borrar").onclick = function () { cerrarMenu(); estado = vacio(); cjOpc = {}; recOpc = {}; pintarFormulario(); cambio(); try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } Marco.borrar(); aviso("Datos borrados."); };
+  /* ---------------- lo que usan las fichas y el informe ---------------- */
+  window.Bombeo = {
+    estado: function () { return estado; }, interno: interno, f3: f3, ic: ic, abrirPanel: abrirPanel, NOMBRE: NOMBRE, FT: FT, FL: FL, FQ: FQ, NT: NT, leerTexto: leerTexto, fase: faseBombeo,
+    resultados: function () { return resultados; }, mejor: mejorModelo, ajustando: function () { return $("ajustar").disabled; }, fallo: function () { return $("ajuste-estado").textContent; },
+    ajustar: function () { modeloVisto = null; $("ajustar").click(); }, dibujarAjuste: function (caja, ancho) { modeloVisto = mejorModelo(); dibujarAjuste(caja, ancho); },
+    cambiar: function (hacer) { estado.ejemplo = ""; hacer(estado); pintarFormulario(); cambio(); },
+    ejemplo: function () { estado = desdeEjemplo(EJEMPLOS[0]); cjOpc = {}; recOpc = {}; pintarFormulario(); cambio(); }, umax: function () { return num($("cj-umax").value); }
   };
-  window.addEventListener("afterprint", function () {
-    document.body.classList.remove("informe");
-    document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("activo", p.id === pestanaActiva); });
-  });
 
   /* ---------------- inicio ---------------- */
   cargar();
   pintarFormulario();
-  dibujarDiagnostico();
+  if (llegoEnlace) { guardar(); history.replaceState(null, "", "#medidas"); }
 })();

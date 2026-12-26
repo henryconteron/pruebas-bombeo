@@ -3,33 +3,24 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Análisis de pruebas de bombeo: Theis, Cooper-Jacob, recuperación de Theis, Hantush-Jacob y Neuman, con ajuste por mínimos cuadrados, incertidumbre, gráfico de diagnóstico con la derivada de Bourdet e informe.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8c27c'/%3E%3Cpath d='M0 26C18 26 24 30 28 46h8c4-16 10-20 28-20v24q0 14-14 14H14Q0 64 0 50Z' fill='%233aa7d8'/%3E%3Cpath d='M27 4h10v46H27z' fill='%23fff' stroke='%231c1a3a' stroke-width='5'/%3E%3C/svg%3E">
   <title>Análisis de pruebas de bombeo</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%23c9a27e%27/%3E%3Cpath d=%27M0 22 C24 22 26 26 29 50 L35 50 C38 26 40 22 64 22 V64 H0Z%27 fill=%27%235b9bd5%27/%3E%3Crect x=%2729%27 y=%276%27 width=%276%27 height=%2752%27 fill=%27%23f4f2ed%27/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="preload" href="vendor/letras/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilo.css?v=b9ecaaea">
 </head>
-<body>
+<body data-vista="inicio">
   <header class="cabecera">
     <div class="contenedor cab-fila">
-      <svg class="logo" viewBox="0 0 64 48" aria-hidden="true">
-        <rect class="l-suelo" x="0" y="10" width="64" height="38"/>
-        <path class="l-agua" d="M0 18 C 18 18, 24 21, 29 34 L35 34 C 40 21, 46 18, 64 18 V48 H0 Z"/>
-        <rect class="l-pozo" x="29.5" y="2" width="5" height="44" rx="1"/>
-        <path class="l-nivel" d="M0 18 H64" stroke-dasharray="3 3"/>
-      </svg>
-      <div class="cab-texto">
-        <h1>Análisis de pruebas de bombeo</h1>
-        <p class="sub">Cargas el tiempo y el descenso de uno o varios pozos y la página estima la transmisividad, el almacenamiento y, si los datos lo sostienen, la filtración (Hantush y Jacob, 1955) o el drenaje diferido del nivel freático (Neuman, 1974), con su incertidumbre.</p>
-      </div>
+      <h1>Pruebas de bombeo</h1>
       <details class="menu-informe">
-        <summary>Exportar</summary>
+        <summary>Guardar</summary>
         <div class="menu">
-          <button id="x-informe" type="button">Informe para imprimir o guardar en PDF</button>
           <button id="x-png" type="button">Gráfico visible (PNG)</button>
           <button id="x-svg" type="button">Gráfico visible (SVG)</button>
           <button id="x-csv" type="button">Resultados (CSV)</button>
           <button id="x-enlace" type="button">Copiar enlace con los datos</button>
-          <button id="x-borrar" type="button" class="peligro">Volver al ejemplo inicial</button>
+          <button id="x-borrar" type="button" class="peligro">Borrar datos</button>
           <p class="menu-nota">Los datos se guardan en este navegador.</p>
         </div>
       </details>
@@ -37,22 +28,21 @@
     <div class="contenedor"><p class="nota-estado oculta" id="nota-estado" aria-live="polite"></p></div>
   </header>
 
-  <nav class="pestanas" role="tablist" aria-label="Secciones">
+  <nav class="pestanas" role="tablist" aria-label="Secciones completas">
     <div class="contenedor">
-      <button role="tab" data-panel="datos" class="activa" aria-selected="true">Datos y diagnóstico</button>
-      <button role="tab" data-panel="ajuste" aria-selected="false">Ajuste de curvas</button>
-      <button role="tab" data-panel="recta" aria-selected="false">Línea recta y recuperación</button>
-      <button role="tab" data-panel="metodologia" aria-selected="false">Metodología</button>
+      <button role="tab" id="tab-datos" aria-controls="datos" data-panel="datos" class="activa" aria-selected="true">El bombeo</button>
+      <button role="tab" id="tab-medidas" aria-controls="medidas" data-panel="medidas" aria-selected="false">Las medidas</button>
+      <button role="tab" id="tab-ajuste" aria-controls="ajuste" data-panel="ajuste" aria-selected="false">El acuífero</button>
+      <button role="tab" id="tab-recta" aria-controls="recta" data-panel="recta" aria-selected="false">La recta</button>
+      <button role="tab" id="tab-metodologia" aria-controls="metodologia" data-panel="metodologia" aria-selected="false">Cómo se calcula</button>
     </div>
   </nav>
 
   <main class="contenedor">
     <!-- ================= DATOS ================= -->
     <section id="datos" class="panel activo" role="tabpanel">
-      <div class="dos-col">
-        <div class="col-datos">
           <div class="tarjeta">
-            <div class="tit-tarjeta"><h2>La prueba</h2>
+            <div class="tit-tarjeta"><h2>Caudal y duración</h2>
               <label class="campo-ej">Ejemplo publicado
                 <select id="ejemplo"><option value="">Elegir…</option></select>
               </label>
@@ -76,7 +66,11 @@
               <label class="campo">Distancias y espesor <select id="u-r"><option value="m">m</option><option value="ft">pies</option></select></label>
             </fieldset>
           </div>
+    </section>
 
+    <section id="medidas" class="panel" role="tabpanel">
+      <div class="dos-col">
+        <div class="col-datos">
           <div class="tarjeta">
             <div class="tit-tarjeta"><h2>Pozos y piezómetros</h2>
               <div class="acciones"><button class="boton suave mini" id="agregar-pozo" type="button">Agregar pozo</button></div>
@@ -85,7 +79,6 @@
             <div id="pozos" class="sitios"></div>
           </div>
         </div>
-
         <div class="col-res">
           <div class="tarjeta">
             <div class="tit-tarjeta"><h2>Gráfico de diagnóstico</h2>
@@ -145,7 +138,6 @@
         </div>
         <div class="col-res">
           <div class="vacio" id="ajuste-vacio">
-            <svg viewBox="0 0 72 46" aria-hidden="true"><path class="v-sup" d="M2 10 C 20 10, 28 14, 34 38 M38 38 C 44 14, 52 10, 70 10"/><path class="v-falla" d="M36 2 V44"/></svg>
             <p>Elige los modelos y pulsa Ajustar.</p>
           </div>
           <div id="ajuste-res" class="oculto">
@@ -169,7 +161,7 @@
         <h2>Cooper y Jacob (1946)</h2>
         <p class="nota">Recta en el gráfico semilogarítmico del descenso contra el tiempo. Vale cuando u = r²S/(4Tt) es pequeño; la ventana automática toma los puntos con u ≤ u<sub>máx</sub> y se recalcula hasta estabilizarse. En el pozo de bombeo da T, pero no S, porque las pérdidas del pozo desplazan la recta.</p>
         <div class="fila">
-          <label class="campo">u<sub>máx</sub> <select id="cj-umax"><option value="0.01">0,01 (Kruseman y de Ridder)</option><option value="0.05">0,05 (error ≈ 2 %)</option></select></label>
+          <label class="campo"><span>u<sub>máx</sub></span> <select id="cj-umax"><option value="0.01">0,01 (Kruseman y de Ridder)</option><option value="0.05">0,05 (error ≈ 2 %)</option></select></label>
         </div>
         <div id="cj-pozos"></div>
       </div>
@@ -183,21 +175,22 @@
     <!-- ================= METODOLOGÍA ================= -->
     <section id="metodologia" class="panel texto" role="tabpanel"></section>
 
-    <section class="solo-impresion" id="i-cab"></section>
   </main>
 
   <footer class="pie-pagina contenedor">
-    <p>Herramienta de código abierto (licencia MIT). Todo el cálculo se hace en tu navegador; los datos no se envían a ningún servidor. Revisa la pestaña Metodología antes de usar un resultado en un informe.</p>
+    <p>Herramienta de código abierto (licencia MIT). Todo el cálculo se hace en tu navegador; los datos no se envían a ningún servidor. Revisa Cómo se calcula antes de usar un resultado en un informe.</p>
   </footer>
 
   <script src="vendor/katex/katex.min.js"></script>
-  <script src="vendor/nucleo/nucleo.js"></script>
-  <script src="js/funciones.js"></script>
-  <script src="js/ajuste.js"></script>
-  <script src="js/ejemplos.js"></script>
-  <script src="js/graficos.js"></script>
-  <script src="js/metodologia.js"></script>
-  <script src="js/estado.js"></script>
-  <script src="js/lectura.js"></script>
-  <script src="js/app.js"></script>
+  <script src="vendor/nucleo/nucleo.js?v=b9ecaaea"></script>
+  <script src="js/funciones.js?v=b9ecaaea"></script>
+  <script src="js/ajuste.js?v=b9ecaaea"></script>
+  <script src="js/ejemplos.js?v=b9ecaaea"></script>
+  <script src="js/graficos.js?v=b9ecaaea"></script>
+  <script src="js/metodologia.js?v=b9ecaaea"></script>
+  <script src="js/estado.js?v=b9ecaaea"></script>
+  <script src="js/lectura.js?v=b9ecaaea"></script>
+  <script src="js/marco.js?v=b9ecaaea"></script>
+  <script src="js/app.js?v=b9ecaaea"></script>
+  <script src="js/fichas.js?v=b9ecaaea"></script>
 </body></html>

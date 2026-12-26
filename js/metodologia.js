@@ -85,6 +85,7 @@
     "<p><b>Lo que no se pudo verificar.</b> No se pudo consultar el libro de Kruseman y de Ridder (1994) desde aquí, así que sus valores gráficos no se compararon directamente; los resultados de Yang (2020), AQTESOLV y MLU se tomaron de la documentación de TTim. No se comparó con tablas publicadas de las curvas de Neuman (1975), sino con tres cálculos independientes. La interfaz se probó en un Chrome sin ventana con pantalla de celular y de escritorio.</p>",
 
     "<h3>10. Límites</h3>",
+    "<p>Las palabras de la ficha (muy alta, alta, moderada, baja, muy baja) son las clases de Krásný (1993): más de 1000, 100 a 1000, 10 a 100, 1 a 10 y menos de 1 m²/d.</p>",
     "<ul><li>No modela almacenamiento ni pérdidas del pozo, penetración parcial, bordes (recarga o barrera), caudal variable, doble porosidad ni acuitardos con almacenamiento (Hantush, 1960). Si el diagnóstico muestra esas formas, hay que recortar los datos o usar otro programa (TTim, AQTESOLV, MLU).</li>",
     "<li>En acuíferos libres con descensos grandes conviene corregir antes el descenso con " + i("s' = s - s^2/(2b)") + " (Jacob, 1944, en Kruseman y de Ridder, 1994, §5.1); la página no lo hace por ti.</li>",
     "<li>Los parámetros de un piezómetro son un promedio del volumen de acuífero que muestrea; distintos pozos suelen dar valores distintos, y ajustarlos juntos da el promedio que mejor explica todo.</li>",
@@ -101,6 +102,7 @@
     "<li>Hall, P. (1996). <i>Water Well and Aquifer Test Analysis</i>. Water Resources Publications.</li>",
     "<li>Hantush, M. S. y Jacob, C. E. (1955). Non-steady radial flow in an infinite leaky aquifer. <i>Transactions, American Geophysical Union</i>, 36(1), 95–100." + doi("10.1029/TR036i001p00095") + "</li>",
     "<li>Hurvich, C. M. y Tsai, C.-L. (1989). Regression and time series model selection in small samples. <i>Biometrika</i>, 76(2), 297–307." + doi("10.1093/biomet/76.2.297") + "</li>",
+    "<li>Krásný, J. (1993). Classification of transmissivity magnitude and variation. <i>Ground Water</i>, 31(2), 230–236.</li>",
     "<li>Kruseman, G. P. y de Ridder, N. A. (1994). <i>Analysis and Evaluation of Pumping Test Data</i>, 2.ª ed. ILRI, publicación 47, Wageningen.</li>",
     "<li>Kruseman, G. P., de Ridder, N. A. y Verweij, J. M. (1970). <i>Analysis and Evaluation of Pumping Test Data</i>. ILRI, boletín 11, Wageningen.</li>",
     "<li>Lohman, S. W. (1972). <i>Ground-water hydraulics</i>. U.S. Geological Survey Professional Paper 708." + doi("10.3133/pp708") + "</li>",
@@ -126,5 +128,5 @@
     cont.querySelectorAll("[data-tex]").forEach(function (e) { try { katex.render(e.getAttribute("data-tex"), e, { displayMode: true, throwOnError: false }); } catch (x) { e.textContent = e.getAttribute("data-tex"); } });
     cont.querySelectorAll("[data-texi]").forEach(function (e) { try { katex.render(e.getAttribute("data-texi"), e, { throwOnError: false }); } catch (x) { e.textContent = e.getAttribute("data-texi"); } });
   }
-  root.Metodologia = { mostrar: mostrar };
+  root.Metodologia = { mostrar: mostrar, HTML: HTML };
 })(this);

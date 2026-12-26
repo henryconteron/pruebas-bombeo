@@ -4,6 +4,12 @@ Herramienta web para interpretar pruebas de bombeo a caudal constante. Cargas el
 
 Página: https://henryconteron.github.io/pruebas-bombeo/
 
+## Fichas e informe
+
+El inicio tiene cuatro fichas: el bombeo, las medidas, el acuífero y la recta. Cada una hace una pregunta y responde al momento, con un dibujo del pozo y del nivel del agua que sale de tus datos. **Más detalle** abre la misma parte en las secciones completas, que siguen el mismo orden y colores, y **Menos detalle** regresa.
+
+El informe se arma con lo que haya, incluso un solo dato, y sale en PDF o como texto. El nombre del estudio, el sitio, el autor y las notas se guardan en el navegador y no van en los enlaces.
+
 ## Qué hace
 
 - **Gráfico de diagnóstico** log-log con la derivada de Bourdet et al. (1989) y guía de lectura (Renard et al., 2009).
@@ -23,7 +29,7 @@ La pestaña **Metodología** tiene las ecuaciones, la derivación de la solució
 ## Verificación
 
 ```
-node tests/pruebas.js                         # 323 pruebas, ~40 s
+node tests/pruebas.js                         # 337 pruebas, ~40 s
 python3 tests/generar_referencias.py          # vuelve a calcular las referencias (mpmath, scipy; lento)
 python3 tests/comparar_ttim.py tests/ttim_neuman.json   # comparación con TTim (pip install ttim)
 npx http-server -p 8125 . && NODE_PATH=… node tests/interfaz.js   # interfaz en Chrome sin ventana (puppeteer)
@@ -46,15 +52,20 @@ js/ejemplos.js        pruebas publicadas
 js/graficos.js        gráficos SVG y exportación
 js/estado.js          revisión del estado que llega por enlace o guardado
 js/app.js             interfaz
+js/fichas.js          preguntas, dibujos e informe
+js/marco.js           inicio, fichas e informe: piezas comunes con mis otras herramientas
 js/metodologia.js     pestaña de metodología
 vendor/katex/         KaTeX para las ecuaciones (MIT)
 vendor/nucleo/        geo-nucleo, funciones comunes con mis otras herramientas (MIT; no se edita aquí)
 tests/                pruebas y scripts de referencia
+vendor/letras/        Fredoka y Nunito Sans (SIL OFL 1.1)
 ```
 
 ## Licencia
 
 Código bajo licencia [MIT](LICENSE). KaTeX bajo su propia licencia MIT. Los datos de los ejemplos son mediciones publicadas en las obras citadas, tal como las transcriben TTim (Bakker, MIT) y hytool (Renard, MIT).
+
+Las letras Fredoka y Nunito Sans van en `vendor/letras/` con su licencia SIL OFL 1.1.
 
 ## Límites
 
@@ -62,4 +73,4 @@ No modela almacenamiento ni pérdidas del pozo, penetración parcial, bordes, ca
 
 ## Citar y cambios
 
-Los datos para citar están en [CITATION.cff](CITATION.cff) (GitHub los muestra en «Cite this repository») y los cambios, en [CHANGELOG.md](CHANGELOG.md). Cada cambio corre las pruebas de cálculo y `node tests/pagina.mjs`, que abre la página en Chrome y recorre todas las pestañas (necesita Node 22, sin instalar nada más).
+Los datos para citar están en [CITATION.cff](CITATION.cff) (GitHub los muestra en «Cite this repository») y los cambios, en [CHANGELOG.md](CHANGELOG.md). Cada cambio corre las pruebas de cálculo y `node tests/pagina.mjs`, que abre la página en Chrome y recorre pestañas, fichas e informe. Los `.js` y `.css` se piden con `?v=` y una huella de su contenido: después de cambiarlos, `node tests/version.cjs --poner` (necesita Node 22, sin instalar nada más).

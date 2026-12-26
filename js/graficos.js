@@ -26,7 +26,8 @@
   }
   /* opciones: {ancho, alto, x:{log, titulo, rango}, y:{log, titulo, rango, invertido}, series:[{tipo, datos, clase, etiqueta, hueco, r}], guiasX:[{x, clase, texto}], leyenda} */
   function dibujar(cont, o) {
-    var W = o.ancho || 720, H = o.alto || 440, m = { izq: 66, der: 16, sup: 14, inf: 50 };
+    // En pantallas angostas el dibujo es más angosto, no más chico: así las letras se leen.
+    var W = o.ancho || Math.max(340, Math.min(720, cont.clientWidth || 720)), H = o.alto || (W < 520 ? 380 : 440), m = { izq: W < 520 ? 54 : 66, der: W < 520 ? 10 : 16, sup: 14, inf: 50 };
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, class: "grafico", role: "img", "aria-label": o.titulo || "gráfico" });
     if (o.titulo) { var tt = el("title", {}, svg); tt.textContent = o.titulo; }
     var rx = o.x.rango || rango(o.series, 0, o.x.log), ry = o.y.rango || rango(o.series, 1, o.y.log);

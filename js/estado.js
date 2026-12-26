@@ -29,7 +29,7 @@
       ejemplo: typeof o.ejemplo === "string" && /^[a-z0-9-]{1,40}$/i.test(o.ejemplo) ? o.ejemplo : "",
       u: { t: elegir(u.t, UNIDADES.t), s: elegir(u.s, UNIDADES.s), r: elegir(u.r, UNIDADES.r), Q: elegir(u.Q, UNIDADES.Q) },
       Q: numero(o.Q, null), tp: numero(o.tp, null), b: numero(o.b, null),
-      pozos: pozos, modelos: modelos, eje: elegir(o.eje, EJES), L: SUAVIZADOS.indexOf(o.L) >= 0 ? o.L : 0.2
+      v: o.v === 2 ? 2 : undefined, pozos: pozos, modelos: modelos, eje: elegir(o.eje, EJES), L: SUAVIZADOS.indexOf(o.L) >= 0 ? o.L : 0.2
     };
   }
 
